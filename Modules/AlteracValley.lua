@@ -17,6 +17,7 @@ do
 		[35740] = true, -- horde
 		[35741] = true, -- horde
 	}
+	local loggedUnknownIds = {}
 	function mod:GOSSIP_SHOW()
 		if not cap.db.profile.autoTurnIn then return end
 
@@ -43,12 +44,9 @@ do
 					if gossipOptions[1] then
 						for i = 1, #gossipOptions do
 							local gossipTable = gossipOptions[i]
-							if not blockedIds[gossipTable.gossipOptionID] then
-								print("|cFF33FF99Capping|r: NEW ID FOUND, TELL THE DEVS!", gossipTable.gossipOptionID, mobId, gossipTable.name)
-								geterrorhandler()("|cFF33FF99Capping|r: NEW ID FOUND, TELL THE DEVS! ".. tostring(gossipTable.gossipOptionID) ..", ".. mobId ..", ".. tostring(gossipTable.name))
-								BasicMessageDialog.Text:SetText("Capping error, see chat for details")
-								BasicMessageDialog:Show()
-								return
+							if not blockedIds[gossipTable.gossipOptionID] and not loggedUnknownIds[gossipTable.gossipOptionID] then
+								loggedUnknownIds[gossipTable.gossipOptionID] = true
+								print("|cFF33FF99Capping|r: Unhandled AV gossip option detected:", gossipTable.gossipOptionID, mobId, gossipTable.name)
 							end
 						end
 					end
